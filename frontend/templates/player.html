@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Explore events{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/player-premium.css') }}">
+{% set active_events = events|selectattr('deadline', 'ge', today)|list %}
+{% macro court(sport) %}
+<svg viewBox="0 0 160 90" fill="none" aria-hidden="true" class="rr-court">
+  {% if sport == 'Athletics' %}
+  {% for i in range(5) %}<rect x="{{ 9+i*7 }}" y="{{ 8+i*7 }}" width="{{ 142-i*14 }}" height="{{ 74-i*14 }}" rx="{{ 37-i*7 }}"/>{% endfor %}
+  {% elif sport == 'Cricket' %}<ellipse cx="80" cy="45" rx="68" ry="38"/><rect x="67" y="15" width="26" height="60"/><path d="M60 24H100M60 66H100M75 17V24M80 17V24M85 17V24M75 66V73M80 66V73M85 66V73"/>
+  {% elif sport == 'Football' %}<rect x="8" y="8" width="144" height="74"/><path d="M80 8V82"/><circle cx="80" cy="45" r="15"/><path d="M8 22H35V68H8M152 22H125V68H152M8 34H20V56H8M152 34H140V56H152"/>
+  {% elif sport in ['Kabaddi','Kho-Kho','Volleyball','Badminton'] %}<rect x="8" y="8" width="144" height="74"/><path d="M80 8V82M45 8V82M115 8V82M8 17H152M8 73H152"/>
+  {% elif sport == 'Basketball' %}<rect x="8" y="8" width="144" height="74"/><path d="M80 8V82M8 30H37V60H8M152 30H123V60H152M8 16Q78 45 8 74M152 16Q82 45 152 74"/><circle cx="80" cy="45" r="14"/>
+  {% else %}{% for i in range(5) %}<path d="M{{ 20+i*20 }} 80L{{ 55+i*20 }} 10"/>{% endfor %}{% endif %}
+</svg>
+{% endmacro %}
+<div class="rr-player">
+  <section class="rr-hero" aria-labelledby="rr-title">
+    <svg class="rr-track" viewBox="0 0 650 370" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><pattern id="rr-track-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#33433e" stroke-width=".7"/></pattern></defs>
+      <rect width="650" height="370" fill="url(#rr-track-grid)"/>
+      <g transform="translate(320 165) rotate(-35)" fill="none" stroke="#c7f83d" stroke-width="2">
+        {% for i in range(8) %}<rect x="{{ -104-i*17 }}" y="{{ -55-i*17 }}" width="{{ 510+i*34 }}" height="{{ 110+i*34 }}" rx="{{ 55+i*17 }}" opacity="{{ 1-i*0.075 }}"/>{% endfor %}
+        <path d="M80 -174V174" stroke-dasharray="4 6" stroke="#edf7d2"/>
+        <g fill="#c7f83d" stroke="none" font-size="12" font-family="monospace" font-weight="bold">{% for i in range(7) %}<text x="88" y="{{ 70+i*17 }}">0{{ i+1 }}</text>{% endfor %}</g>
+      </g>
+      <g fill="#c7f83d"><path d="M550 16h65l-13 15h-65zM570 36h45l-13 15h-45z"/><circle cx="605" cy="325" r="4"/></g>
+      <text x="615" y="349" fill="#a2b2a8" font-size="10" text-anchor="end" font-family="monospace" letter-spacing="2">FIELD NOTES / 01</text>
+    </svg>
+    <div class="rr-hero-copy"><div class="rr-kicker"><span></span> THE GRASSROOTS SPORTS NETWORK</div>
+      <h1 id="rr-title">BUILT TO<br>GO <em>FURTHER.</em></h1>
+      <p>Find sporting opportunities near you. From your local ground to your next competition.</p>
+      <a class="rr-cta" href="#rr-events">Explore events <span aria-hidden="true">↘</span></a>
+    </div><div class="rr-hero-index">PLAYER EDITION</div>
+  </section>
+  <section class="rr-finder" aria-label="Search and filter events">
+    <div class="rr-finder-intro"><span class="rr-section-index">01 / FIND YOUR FIELD</span><h2>Discover events</h2><p>Welcome, {{ session.name }}.</p></div>
+    <form method="get" class="rr-form">
+      <div><label for="q">Search</label><input id="q" name="q" value="{{ search }}" placeholder="Event, venue or organizer"></div>
+      <div><label for="sport">Sport</label><select id="sport" name="sport"><option value="">All sports</option>{% for sport in sports %}<option {% if selected_sport == sport %}selected{% endif %}>{{ sport }}</option>{% endfor %}</select></div>
+      <div><label for="district">District / location</label><input id="district" name="district" value="{{ district }}" placeholder="e.g. Dakshina Kannada"></div>
+      <button class="rr-cta rr-search" type="submit">Search <span aria-hidden="true">↗</span></button>
+      <a class="rr-reset" href="{{ url_for('player_dashboard') }}">Clear filters</a>
+    </form>
+  </section>
+  <section id="rr-events" class="rr-events">
+    <div class="rr-list-heading"><div><span class="rr-section-index">02 / THE EVENT DIRECTORY</span><h2>Upcoming competitions</h2></div><span class="rr-count" id="rr-count">{{ active_events|length }} events</span></div>
+    <div class="rr-closing" id="rr-closing" hidden><span class="rr-timer" aria-hidden="true">◷</span><div><strong>Registration closing soon</strong><p id="rr-closing-text"></p></div><span class="rr-stripes" aria-hidden="true"></span></div>
+    <div class="rr-grid" id="rr-grid">
+    {% for event in active_events %}
+      <article class="rr-card" data-deadline="{{ event.deadline }}" data-sport="{{ event.sport }}" data-title="{{ event.title }}" data-search="{{ event.title }} {{ event.venue }} {{ event.organizer }}" data-district="{{ event.district }}">
+        <div class="rr-card-top"><div><span class="rr-sport">{{ event.sport }}</span><span class="rr-status">Registration open</span></div>{{ court(event.sport) }}</div>
+        <div class="rr-card-body"><h3>{{ event.title }}</h3><p class="rr-organizer">{{ event.organizer }}</p>
+          <dl><div><dt>Date &amp; time</dt><dd>{{ event.event_date|nice_date }} · {{ event.event_time|nice_time }}</dd></div><div><dt>Venue</dt><dd>{{ event.venue }}, {{ event.district }}</dd></div><div class="rr-deadline"><dt>Registration deadline</dt><dd>{{ event.deadline|nice_date }}</dd></div></dl>
+          <a class="rr-card-link" href="{{ url_for('event_details',event_id=event._id) }}">View event details <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+    {% endfor %}
+    </div>
+    <div class="rr-empty" id="rr-empty" {% if active_events %}hidden{% endif %}><h3>No matching upcoming events</h3><p>Try changing the filters or check back for new events.</p><a href="{{ url_for('player_dashboard') }}">View all events →</a></div>
+  </section>
+  <section class="rr-end"><div><span class="rr-section-index">THE NEXT MOVE IS YOURS</span><h2>LOCAL ROOTS. <em>BIG DREAMS.</em></h2></div><svg viewBox="0 0 200 90" aria-hidden="true" fill="none">{% for i in range(7) %}<path d="M{{ i*24-35 }} 105L{{ i*24+40 }} -15" stroke="currentColor" stroke-width="4"/>{% endfor %}</svg></section>
+</div>
+<script>
+(function(){
+  const cards = Array.from(document.querySelectorAll('.rr-card'));
+  const today = {{ today|tojson }};
+  const days = iso => Math.round((Date.parse(iso)-Date.parse(today))/86400000);
+  function refreshClosing(){
+    const soon = cards.filter(c => !c.hidden && days(c.dataset.deadline)>=0 && days(c.dataset.deadline)<=3);
+    cards.forEach(c=>{const n=days(c.dataset.deadline);const status=c.querySelector('.rr-status');if(n>=0&&n<=3){status.textContent=n===0?'Closes today':'Closing soon';status.classList.add('rr-soon');}});
+    document.getElementById('rr-closing').hidden=!soon.length;
+    document.getElementById('rr-closing-text').textContent=soon.length===1?soon[0].dataset.title+' — deadline approaching.':soon.length+' events have registration deadlines within 3 days.';
+  }
+  window.rrRefreshClosing=refreshClosing;refreshClosing();
+})();
+</script>
+{% endblock %}

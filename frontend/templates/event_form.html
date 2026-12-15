@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit event' if editing else 'Add event' }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('teacher_dashboard') }}">← Back to Publisher Dashboard</a>
+<div class="page-heading"><div><span class="eyebrow">EVENT MANAGEMENT</span><h1>{{ 'Edit event' if editing else 'Add upcoming event' }}</h1><p class="muted mb-0">Enter accurate information from the official organizer. Fields marked * are required.</p></div></div>
+<form method="post" class="surface" data-event-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2 class="h5 mb-3">Event information</h2>
+  <div class="row g-3">
+    <div class="col-md-8"><label class="form-label" for="title">Event name *</label><input class="form-control" name="title" id="title" maxlength="150" value="{{ event.get('title','') }}" required></div>
+    <div class="col-md-4"><label class="form-label" for="sport">Sport *</label><select class="form-select" name="sport" id="sport" required><option value="">Choose sport</option>{% for sport in sports %}<option {% if event.get('sport') == sport %}selected{% endif %}>{{ sport }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label" for="event_date">Event date *</label><input type="date" class="form-control" name="event_date" id="event_date" min="{{ today }}" value="{{ event.get('event_date','') }}" required></div>
+    <div class="col-md-6"><label class="form-label" for="event_time">Event time (IST) *</label><input type="time" class="form-control" name="event_time" id="event_time" value="{{ event.get('event_time','') }}" required></div>
+    {% for id,label,maximum in [('venue','Venue / address',200),('district','District / location',100),('organizer','Official organizer',150),('eligibility','Eligibility criteria',300)] %}
+      <div class="col-md-6"><label for="{{ id }}" class="form-label">{{ label }} *</label><input class="form-control" id="{{ id }}" name="{{ id }}" maxlength="{{ maximum }}" value="{{ event.get(id,'') }}" required></div>
+    {% endfor %}
+    <div class="col-12"><label for="description" class="form-label">Event description *</label><textarea class="form-control" name="description" id="description" rows="4" maxlength="3000" required>{{ event.get('description','') }}</textarea></div>
+  </div>
+  <hr class="my-4"><h2 class="h5 mb-3">Registration information</h2>
+  <div class="row g-3">
+    <div class="col-md-6"><label for="deadline" class="form-label">Registration deadline *</label><input class="form-control" type="date" name="deadline" id="deadline" min="{{ today }}" value="{{ event.get('deadline','') }}" required></div>
+    <div class="col-12"><label for="registration_details" class="form-label">Registration procedure *</label><textarea class="form-control" name="registration_details" id="registration_details" rows="4" maxlength="3000" placeholder="Explain how to register, required documents and any official fees." required>{{ event.get('registration_details','') }}</textarea></div>
+    <div class="col-md-6"><label for="registration_url" class="form-label">Official registration URL (optional)</label><input class="form-control" type="url" id="registration_url" name="registration_url" maxlength="500" value="{{ event.get('registration_url','') }}" placeholder="https://..."></div>
+    <div class="col-md-6"><label for="source_url" class="form-label">Official event notice URL (optional)</label><input class="form-control" type="url" id="source_url" name="source_url" maxlength="500" value="{{ event.get('source_url','') }}" placeholder="https://..."></div>
+  </div>
+  <div class="info-note mt-4">Publishing makes this event visible to players. Registration and payments are handled outside RuralRise by the official organizer.</div>
+  <div class="mt-4 d-flex gap-2"><button class="btn btn-primary">{{ 'Save changes' if editing else 'Publish event' }}</button><a class="btn btn-outline-secondary" href="{{ url_for('teacher_dashboard') }}">Cancel</a></div>
+</form>
+{% endblock %}

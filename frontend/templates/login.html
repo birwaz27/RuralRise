@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<section class="auth-box surface">
+  <span class="eyebrow">ONE LOGIN · THREE DASHBOARDS</span>
+  <h1 class="h2 mt-2">Welcome back</h1>
+  <p class="muted">Enter your email address and password. Your dashboard opens automatically based on your account.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3"><label class="form-label" for="email">Email address</label><input class="form-control" type="email" id="email" name="email" autocomplete="email" maxlength="254" value="{{ request.form.get('email','') }}" required></div>
+    <div class="mb-4"><label class="form-label" for="password">Password</label><div class="password-field"><input type="password" class="form-control" id="password" name="password" autocomplete="current-password" maxlength="128" required><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/><path class="eye-slash" d="M4 4l16 16"/></svg></button></div></div>
+    <button class="btn btn-primary w-100">Login</button>
+  </form>
+  <p class="mt-3 mb-0">New player? <a href="{{ url_for('register') }}">Create a player account</a>.</p>
+</section>
+{% endblock %}

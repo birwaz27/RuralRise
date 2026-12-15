@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}Notice{% endblock %}
+{% block content %}<section class="auth-box surface"><img class="brand-logo" src="{{ url_for('static', filename='images/logo.png') }}" width="2069" height="491" alt="RuralRise Sports Event Discovery"><h1 class="h3 mt-2">Something needs attention</h1><p>{{ message }}</p><a class="btn btn-primary" href="{{ url_for('home') }}">Return home</a></section>{% endblock %}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Home{% endblock %} | RuralRise</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="{{ url_for('home') }}"><img class="brand-logo" src="{{ url_for('static', filename='images/logo.png') }}" width="2069" height="491" alt="RuralRise Sports Event Discovery"></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="{{ url_for('home') }}">Home</a>
+      {% if session.get('role') %}
+        <a href="{{ url_for(session.role + '_dashboard') }}">Dashboard</a>
+        {% if session.role != 'admin' %}<a href="{{ url_for('change_password') }}">Password</a>{% endif %}
+        <span class="role-chip">{{ 'Publisher' if session.role == 'teacher' else session.role|title }}</span>
+        <form method="post" action="{{ url_for('logout') }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-light btn-sm">Logout</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login') }}">Login</a>
+        <a class="btn btn-accent btn-sm" href="{{ url_for('register') }}">Player registration</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+<main class="container main-content">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer"><div class="container d-flex justify-content-between align-items-center flex-wrap gap-2"><img class="brand-logo" src="{{ url_for('static', filename='images/logo.png') }}" width="2069" height="491" alt="RuralRise Sports Event Discovery"><span>Information today. Opportunities tomorrow.</span></div></footer>
+<script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</body>
+</html>

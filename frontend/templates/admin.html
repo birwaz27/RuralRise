@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/site-premium.css') }}">
+<div class="rr-page rr-work"><section class="rr-work-hero"><svg class="rr-work-art" viewBox="0 0 470 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#c7f83d" stroke-width="1.5" transform="translate(220 -90) rotate(28)">{% for i in range(8) %}<rect x="{{ -i*18 }}" y="{{ -i*18 }}" width="{{ 300+i*36 }}" height="{{ 250+i*36 }}" rx="{{ 45+i*18 }}"/>{% endfor %}<path d="M150 0V250M0 125H300" stroke-dasharray="5 7"/><circle cx="150" cy="125" r="40"/></g></svg><div><span class="rr-kicker"><span></span> CONTROL ROOM / ADMIN</span><h1>Admin dashboard</h1><p>Manage publisher access and monitor published sporting events.</p></div><a class="rr-cta" href="{{ url_for('create_teacher') }}">+ Create Publisher Account <span>↗</span></a></section><div class="rr-metrics"><article class="rr-metric"><div><span class="rr-section-index">TOTAL PUBLISHERS</span><strong>{{ teachers|length }}</strong></div><svg viewBox="0 0 70 60" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="26" cy="19" r="10"/><path d="M8 52V43Q8 31 26 31T44 43V52M44 12Q62 19 48 30M50 34Q64 35 64 50"/></svg></article><article class="rr-metric"><div><span class="rr-section-index">PUBLISHED EVENTS</span><strong>{{ events|length }}</strong></div><svg viewBox="0 0 70 60" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="10" width="56" height="43"/><path d="M7 23H63M20 4V17M50 4V17M18 33H29M40 33H51M18 43H29M40 43H51"/></svg></article></div><section class="rr-panel">
+  <div class="rr-panel-head"><div><span class="rr-section-index">01 / ACCESS DIRECTORY</span><h2>Manage Publishers</h2><p>Individual publisher accounts for PE Teachers and Organizers. Passwords are never displayed.</p></div></div>
+  {% if teachers %}
+  <div class="table-responsive"><table class="table align-middle">
+    <thead><tr><th>Name</th><th>Email address</th><th>Institution / organization</th></tr></thead>
+    <tbody>{% for teacher in teachers %}<tr><td>{{ teacher.name }}</td><td><code>{{ teacher.email or 'Email not configured' }}</code></td><td>{{ teacher.institution or '—' }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty">No publisher accounts yet. Create the first account using the button above.</div>{% endif %}
+</section>
+<section class="rr-panel">
+  <div class="rr-panel-head"><div><span class="rr-section-index">02 / EVENT MONITOR</span><h2>Published events</h2><p>Review event information and remove listings when necessary.</p></div></div>
+  {% if events %}<div class="table-responsive"><table class="table align-middle">
+    <thead><tr><th>Event</th><th>Publisher</th><th>Date</th><th>Registration</th><th>Action</th></tr></thead>
+    <tbody>{% for event in events %}<tr>
+      <td><a href="{{ url_for('event_details',event_id=event._id) }}">{{ event.title }}</a></td><td>{{ event.contributor }}</td><td>{{ event.event_date|nice_date }}</td><td>{{ event.deadline|nice_date }}<span class="rr-status-text {{ 'rr-complete' if event.event_date < today else ('rr-expired' if event.deadline < today else '') }}">{{ 'Completed' if event.event_date < today else ('Expired' if event.deadline < today else ('Closes today' if event.deadline == today else 'Registration open')) }}</span></td>
+      <td><form method="post" action="{{ url_for('delete_event',event_id=event._id) }}" data-confirm="Remove this event from the website?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-danger btn-sm">Remove</button></form></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>{% else %}<div class="empty">Events published by publishers will appear here.</div>{% endif %}
+</section>
+<div class="rr-work-bottom"><span>Operations workspace</span><svg viewBox="0 0 110 28" fill="none" aria-hidden="true">{% for i in range(7) %}<path d="M{{ i*13 }} 28L{{ i*13+18 }} 0" stroke="currentColor" stroke-width="3"/>{% endfor %}</svg></div></div>{% endblock %}

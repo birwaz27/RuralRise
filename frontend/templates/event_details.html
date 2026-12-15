@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Event details{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for(session.role + '_dashboard') }}">← Back to dashboard</a>
+<div class="page-heading"><div><span class="sport-tag">{{ event.sport }}</span><h1 class="mt-2">{{ event.title }}</h1><p class="muted mb-0">Organized by {{ event.organizer }}</p></div><span class="status-label {{ 'closed' if event.deadline < today else '' }}">{{ 'Registration closed' if event.deadline < today else 'Registration open' }}</span></div>
+<div class="row g-3">
+  <div class="col-lg-7"><section class="surface h-100"><h2 class="h5">About the event</h2><p class="preserve-lines">{{ event.description }}</p><hr><h2 class="h5">Eligibility</h2><p class="preserve-lines mb-0">{{ event.eligibility }}</p></section></div>
+  <div class="col-lg-5"><section class="surface h-100"><h2 class="h5">Event schedule</h2>
+    <dl class="event-summary"><dt>Event date</dt><dd>{{ event.event_date|nice_date }}</dd><dt>Time (IST)</dt><dd>{{ event.event_time|nice_time }}</dd><dt>Venue</dt><dd>{{ event.venue }}</dd><dt>District / location</dt><dd>{{ event.district }}</dd><dt>Registration deadline</dt><dd>{{ event.deadline|nice_date }}</dd></dl>
+    {% if event.source_url %}<a class="btn btn-outline-primary" href="{{ event.source_url }}" target="_blank" rel="noopener noreferrer">View official event notice ↗</a>{% endif %}
+  </section></div>
+</div>
+<section class="surface mt-3">
+  <h2 class="h5">Registration procedure</h2><p class="preserve-lines">{{ event.registration_details }}</p>
+  {% if event.deadline < today %}<div class="alert alert-warning mb-0">The listed registration deadline has passed.</div>
+  {% elif event.registration_url %}<a class="btn btn-primary" href="{{ event.registration_url }}" target="_blank" rel="noopener noreferrer">Open official registration ↗</a>
+  {% else %}<p class="info-note mb-0">Follow the instructions above. No online registration link was supplied.</p>{% endif %}
+  <p class="small muted mt-3 mb-0">RuralRise shares event information only. Confirm details with the official organizer before registering or making any payment. Do not share passwords or unnecessary personal information.</p>
+</section>
+{% endblock %}

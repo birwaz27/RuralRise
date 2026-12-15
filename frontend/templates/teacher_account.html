@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Create Publisher Account{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('admin_dashboard') }}">← Back to admin dashboard</a>
+<section class="auth-box surface mt-3">
+  <span class="eyebrow">ADMIN ONLY</span><h1 class="h2 mt-2">Create Publisher Account</h1>
+  <p class="muted">Create a separate account for each selected PE teacher, school teacher or sports organizer.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3"><label for="name" class="form-label">Publisher name</label><input class="form-control" id="name" name="name" maxlength="100" value="{{ request.form.get('name','') }}" required></div>
+    <div class="mb-3"><label for="institution" class="form-label">School / college / organization</label><input class="form-control" id="institution" name="institution" maxlength="150" value="{{ request.form.get('institution','') }}"></div>
+    <div class="mb-3"><label for="email" class="form-label">Publisher email address</label><input class="form-control" type="email" id="email" name="email" maxlength="254" value="{{ request.form.get('email','') }}" required></div>
+    <div class="mb-3"><label for="password" class="form-label">Initial password</label><div class="password-field"><input class="form-control" type="password" id="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required><button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/><path class="eye-slash" d="M4 4l16 16"/></svg></button></div><div class="form-text">At least 8 characters. Use a different password for every account.</div></div>
+    <div class="info-note mb-3">Give the chosen email address and password privately to this publisher.</div>
+    <button class="btn btn-primary w-100">Create Publisher Account</button>
+  </form>
+</section>
+{% endblock %}
